@@ -12,7 +12,8 @@ Claude остаётся отдельным backend: `npm run start:claude`.
 ## Источники данных
 
 - Установленный `codex app-server --stdio`: только `thread/list`, `thread/read`
-  и `account/rateLimits/read`. Адаптер не запускает модельные запросы, не
+  и `account/rateLimits/read`. Список чатов берётся из индекса Codex
+  (`useStateDbOnly`). Адаптер не запускает модельные запросы, не
   возобновляет чаты и не подписывается на управление ими. Авторизацией занимается
   сам Codex; dashboard не читает `auth.json`.
 - JSONL из `$CODEX_HOME/sessions`: текущее действие, последнее сообщение,

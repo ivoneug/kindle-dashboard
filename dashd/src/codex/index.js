@@ -85,8 +85,9 @@ export function createCodex({ onChange = () => {}, rpc = createRpc(), pollMs = C
   async function poll() {
     if (stopped) return;
     try {
+      // Frequent polls only need the index. Scanning rollouts to repair it can outlast the RPC timeout.
       const result = await rpc.request('thread/list', { limit: 100, sortKey: 'recency_at', sortDirection: 'desc',
-        sourceKinds: ['cli', 'vscode', 'exec', 'appServer'], archived: false });
+        sourceKinds: ['cli', 'vscode', 'exec', 'appServer'], archived: false, useStateDbOnly: true });
       if (stopped) return;
       const rows = (result.data || []).filter((r) => r.threadSource !== 'guardian_review' &&
         (!r.parentThreadId) && Date.now() - (r.recencyAt || r.updatedAt || r.createdAt) * 1000 < 24 * 3600_000);

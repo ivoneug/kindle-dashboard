@@ -183,6 +183,22 @@ function response() {
 }
 const payload = { session_id: 'test-codex-thread', tool_name: 'Bash', tool_input: { command: 'date' } };
 
+test('Codex polls the thread index without scanning rollout history', { timeout: 1000 }, async (t) => {
+  let receiveListParams;
+  const listParams = new Promise((resolve) => { receiveListParams = resolve; });
+  const agent = createCodex({
+    rpc: {
+      async request(method, params) {
+        if (method === 'thread/list') receiveListParams(params);
+        return { data: [] };
+      },
+      stop() {},
+    },
+  });
+  t.after(() => agent.stop());
+  assert.equal((await listParams).useStateDbOnly, true);
+});
+
 function permissionFixture(t, reviewer) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kindle-reviewer-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
